@@ -50,7 +50,8 @@ func requestStreams(request *httpclient.Request) bool {
 		}
 	}
 	switch {
-	case strings.HasSuffix(path, "/chat/completions"), strings.HasSuffix(path, "/completions"), strings.HasSuffix(path, "/responses"), strings.HasSuffix(path, "/messages"):
+	case strings.HasSuffix(path, "/chat/completions"), strings.HasSuffix(path, "/completions"), strings.HasSuffix(path, "/responses"), strings.HasSuffix(path, "/messages"),
+		strings.HasSuffix(path, "/interactions"):
 		return gjson.GetBytes(request.Body, "stream").Bool()
 	default:
 		return false

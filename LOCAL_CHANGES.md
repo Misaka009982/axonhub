@@ -357,4 +357,5 @@ environment:
 - 本地回退分支 `backup/pre-rc6-11ce4c94` 对应升级前的 `main`。仓库外同名备份目录保存完整 Git bundle、四份分项补丁、原备忘录及恢复说明。
 - 处理 `conf/conf.go` 及两份 `channels.json` 的冲突时，保留原 LLM 超时配置和渠道非负整数校验提示，同时保留上游的 Realtime 默认配置与“优先使用 Responses WebSocket”文案。
 - `server.realtime` 单独管理实时会话。上游默认握手 `15s`、空闲 `2m`、会话最长 `15m`，这些字段填 `0` 时使用默认值。常规 LLM 仍按 rc5 的规则处理流式继承、空闲超时和超 600 秒设置。
+- `internal/server/api/llm_timeout.go` 的 `requestStreams` 需识别 `/interactions` 后缀。Gemini Interactions 对话通过正文 `stream: true` 选择流式总时限，省略或设为 `false` 时使用非流式总时限。`llm_timeout_test.go` 的 `TestRequestStreams` 覆盖原路径、别名和自定义前缀。后续同步若上游已支持该判断，可去掉重复补丁。
 - **升级前备份数据库与数据卷。** rc6 扩展了 Mistral 相关枚举，启动迁移会把符合条件的历史 Realtime 端点转到渠道设置。若出现 `legacy Realtime configuration left inactive`，按日志中的 `channel_id` 核对渠道配置。
