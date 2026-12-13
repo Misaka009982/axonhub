@@ -6,7 +6,7 @@
 > 上游仓库：`https://github.com/looplj/axonhub`（默认分支 `unstable`）
 > 本 fork：`https://github.com/Misaka009982/axonhub`
 > 定制起点：`v1.0.0-beta11`（commit `b8bb3421`）
-> 当前同步版本：`v1.0.0-rc.5`（commit `32e476e1`），从本地 rc3 修复提交 `128e69de` 继续合并，包含 rc4
+> 当前同步版本：`v1.0.0-rc.6`（commit `8f550466`），从本 fork 的 rc5 提交 `11ce4c94` 继续合并
 
 ---
 
@@ -155,7 +155,7 @@ v.SetDefault("server.llm_stream_request_timeout", v.Get("server.llm_request_time
 
 ### 9. `internal/build/VERSION`
 
-从 rc2 起，每次同步正式标签时，将此文件更新为对应的完整版本号；当前为 `v1.0.0-rc.5`。版本拼写以实际标签为准，rc3～rc5 的标签在 `rc` 与数字之间带有点号。
+从 rc2 起，每次同步正式标签时，将此文件更新为对应的完整版本号。当前为 `v1.0.0-rc.6`。版本拼写以实际标签为准，rc3～rc6 的标签在 `rc` 与数字之间带有点号。
 
 `internal/build/info.go` 将该文件嵌入为默认版本，`Dockerfile` 也直接读取它并注入 `build.Version`。因此从 `main` 自行构建时，必须同步更新此文件，避免代码已升级但页面和版本接口仍显示 beta9。发布工作流显式注入版本时，仍以注入值为准。
 
@@ -169,7 +169,7 @@ go: go.mod requires go >= 1.27.4 (running go 1.27.3; GOTOOLCHAIN=local)
 
 原因是官方镜像默认 `GOTOOLCHAIN=local`，`GOTOOLCHAIN=auto go build` 只影响该命令，不会传给 `&&` 后的校验脚本；自测使用模拟的 `go`，也不会检查真实工具链版本。
 
-本 fork 在 rc3 后采用上游 [PR #2983](https://github.com/looplj/axonhub/pull/2983) 的 Dockerfile 修复，将后端镜像更新为 `golang:1.27.4-alpine3.24`，保留全部依赖校验。rc5 已完整包含该上游修复，本次 Dockerfile 与 rc5 一致，四个被校验模块均要求 Go `1.27.4`，不再另行修改镜像。
+本 fork 在 rc3 后采用上游 [PR #2983](https://github.com/looplj/axonhub/pull/2983) 的 Dockerfile 修复，将后端镜像更新为 `golang:1.27.4-alpine3.24`，保留全部依赖校验。rc5 已包含该修复。rc6 同步将镜像和五个产品模块升级到 Go `1.27.5`，继续使用上游 Dockerfile。
 
 后续同步时，核对构建镜像的 Go 版本不低于 `scripts/verify-go-sse-dependency.sh` 遍历的各模块要求；不能仅确认 `go build` 带有自动工具链选项。重建后的日志应继续出现四个模块的 `verified module dependency` 和最终的 `verified production binary dependency`。本次仅做静态核对，实际镜像构建由维护者执行。
 
@@ -216,7 +216,7 @@ grep -n '^go ' go.mod llm/go.mod cmd/schema/go.mod cmd/axonhub-desktop/go.mod
 git status --short
 ```
 
-第 1～3 项应无匹配；第 4 项应看到总时限 `3600s`、流式有效值继承和空闲默认 `0s`；第 5～6 项应有对应逻辑；第 9 项当前应为 `v1.0.0-rc.5`；第 10 项镜像 Go 版本应满足所有被校验模块的最低要求。不要把“无输出”一律当作失败。
+第 1～3 项应无匹配。第 4 项应看到总时限 `3600s`、流式有效值继承和空闲默认 `0s`。第 5～6 项应有对应逻辑。第 9 项当前应为 `v1.0.0-rc.6`。第 10 项镜像 Go 版本应满足所有被校验模块的最低要求。不要把“无输出”一律当作失败。
 
 ---
 
@@ -274,10 +274,10 @@ environment:
 
 ## 分支说明
 
-- 本 fork 上游分支为 `unstable`；本地定制维护在 `main` 分支。
-- 当前从 rc3 构建修复提交 `128e69de80dfd0daba9781564d46b079dd186fa3` 继续合并正式标签 `v1.0.0-rc.5`（`32e476e1c79a548997d7501976c162e94a81afc3`），包含 rc4，保留现有超时定制和 rc1 的撤销结果。
+- 本 fork 的默认分支为 `unstable`，本地定制维护在 `main` 分支。
+- 本次从 rc5 提交 `11ce4c949255a214cd33b63c59afcad7c8f1b2a7` 继续合并正式标签 `v1.0.0-rc.6`（`8f5504661e0ab10e84956e34d2abceafe38e22dc`），保留现有超时定制和 rc1 的撤销结果。按用户选择只更新 `main`，构建 rc6 时需明确检出 `main`。
 - `origin` 指向本 fork；同步上游时先从 `https://github.com/looplj/axonhub.git` 获取指定标签，再合并该标签，避免把 fork 的旧 `unstable` 当作最新上游。
-- 上游 `internal/build/VERSION` 在 rc5 中仍写着 `v1.0.0-beta9`；本 fork 已更新为 `v1.0.0-rc.5`，今后随同步标签维护，并结合提交核对源码版本。
+- 上游 `internal/build/VERSION` 在 rc6 中仍写着 `v1.0.0-beta9`。本 fork 已更新为 `v1.0.0-rc.6`，今后随同步标签维护，并结合提交核对源码版本。
 
 ---
 
@@ -348,3 +348,13 @@ environment:
 - `internal/build/VERSION` 更新为准确标签 `v1.0.0-rc.5`；Dockerfile 与 rc5 一致，构建镜像和各产品模块均为 Go `1.27.4`。
 - 沿用及扩展现有超时测试，验证限于静态源码、定制范围、UTF-8/JSON、版本和 Git 差异；未编译、运行测试、安装依赖或部署，也未对全部上游代码逐行审计。全量合并检查报告上游字体许可证的一处尾随空白，已确认与 rc5 原文一致并保留；本地定制差异单独检查。
 - **部署前备份实际数据库和数据卷**：rc5 有请求正文分块、插件等新表/字段。源码回退不等于数据库回退，不应直接把升级后的库交给旧镜像。本次同步不操作数据库或部署配置。
+
+---
+
+## rc6 同步记录
+
+- 从 `11ce4c94` 合并 `v1.0.0-rc.6`（`8f550466`）。上游相对 rc5 新增 64 个提交，涉及 537 个文件，包括 Realtime WebSocket、Gemini Interactions、Mistral 渠道和请求重试筛选。
+- 本地回退分支 `backup/pre-rc6-11ce4c94` 对应升级前的 `main`。仓库外同名备份目录保存完整 Git bundle、四份分项补丁、原备忘录及恢复说明。
+- 处理 `conf/conf.go` 及两份 `channels.json` 的冲突时，保留原 LLM 超时配置和渠道非负整数校验提示，同时保留上游的 Realtime 默认配置与“优先使用 Responses WebSocket”文案。
+- `server.realtime` 单独管理实时会话。上游默认握手 `15s`、空闲 `2m`、会话最长 `15m`，这些字段填 `0` 时使用默认值。常规 LLM 仍按 rc5 的规则处理流式继承、空闲超时和超 600 秒设置。
+- **升级前备份数据库与数据卷。** rc6 扩展了 Mistral 相关枚举，启动迁移会把符合条件的历史 Realtime 端点转到渠道设置。若出现 `legacy Realtime configuration left inactive`，按日志中的 `channel_id` 核对渠道配置。
